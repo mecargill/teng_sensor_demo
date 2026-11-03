@@ -1,0 +1,1 @@
+1 ksps sampling freq. the 4 and 6vpp clipped for 100 and 700hz. 30 pF feedback cap. 15 pF charge injection cap.

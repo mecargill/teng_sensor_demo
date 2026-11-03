@@ -1,0 +1,1 @@
+3 setups. no soil, 10g soil (thin layer), full soil. 1ksps. For the full soil, it looks like there are pulses but it is not our signal, it's noise the speaker is injecting then stopping injecting when it's turned on.

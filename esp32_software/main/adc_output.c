@@ -29,7 +29,7 @@ esp_err_t adc_output_send(const void *data, size_t length)
 #include "nvs_flash.h"
 
 #define ADC_UDP_PORT 6000
-#define ADC_UDP_DESTINATION "192.168.4.255"
+#define ADC_UDP_DESTINATION "192.168.4.2"
 #define ADC_WIFI_SSID "ESP32_ADC"
 
 static const char *tag = "[ADC_OUTPUT]";

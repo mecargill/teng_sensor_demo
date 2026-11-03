@@ -1,0 +1,1 @@
+chirp over 30s, 10 to 500Hz. 2kHz sample rate. in full dirt, small pink mount.
