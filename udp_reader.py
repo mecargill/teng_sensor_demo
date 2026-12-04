@@ -3,6 +3,7 @@ import os
 import socket
 import struct
 import threading
+import time
 from collections import deque
 from datetime import datetime
 
@@ -14,6 +15,7 @@ UDP_BIND_ADDRESS = "0.0.0.0"
 UDP_PORT = 6000
 MAX_PACKET_SIZE = 2048
 SOCKET_TIMEOUT_SECONDS = 1.0
+STREAM_IDLE_RESET_SECONDS = 10.0
 PLOT_SAMPLE_COUNT = 4000
 SEQUENCE_MASK = 0xFFFFFFFF
 SEQUENCE_HALF_RANGE = 0x80000000
@@ -109,6 +111,17 @@ def pending_sequence_gap_count():
     return len(sequence_state["missing"])
 
 
+def reset_stream_state():
+    global fs_ema, fs_window_start, fs_window_samples
+
+    sequence_state["highest"] = None
+    sequence_state["received"].clear()
+    sequence_state["missing"].clear()
+    fs_ema = -1
+    fs_window_start = -1
+    fs_window_samples = 0
+
+
 def parse_packet(packet):
     """Return (samples, sequence number), or None if the packet is invalid."""
     if len(packet) < len(START_BYTES) + 4 + 2 + len(END_BYTES):
@@ -154,9 +167,27 @@ def stop_recording():
             recording_file = None
             recording_writer = None
 
+fs_ema = -1
+fs_ema_coeff = 0.1
+fs_window_start = -1
+fs_window_samples = 0
+last_packet_time = None
+
+
+def record_packet_activity(now):
+    global last_packet_time
+
+    if (
+        last_packet_time is not None
+        and now - last_packet_time >= STREAM_IDLE_RESET_SECONDS
+    ):
+        reset_stream_state()
+    last_packet_time = now
+
 
 def receiver_loop(sock):
-    global packet_count, total_sample_count, dropped_packet_count
+    global packet_count, total_sample_count, dropped_packet_count, fs_ema
+    global fs_window_start, fs_window_samples
     global ignored_sequence_packet_count, reordered_packet_count, last_sender
 
     while not stop_event.is_set():
@@ -174,6 +205,9 @@ def receiver_loop(sock):
         samples, sequence_number = parsed_packet
 
         with state_lock:
+            cur_t = time.perf_counter()
+            record_packet_activity(cur_t)
+
             sequence_status, newly_dropped = track_sequence_number(sequence_number)
             if sequence_status in ("duplicate", "late"):
                 ignored_sequence_packet_count += 1
@@ -186,6 +220,19 @@ def receiver_loop(sock):
             packet_count += 1
             total_sample_count += len(samples)
             last_sender = sender
+
+            if fs_window_start < 0:
+                fs_window_start = cur_t
+            fs_window_samples += len(samples)
+            elapsed = cur_t - fs_window_start
+            if elapsed >= 1.0:
+                cur_fs = fs_window_samples / elapsed
+                if fs_ema > 0:
+                    fs_ema = fs_ema * (1 - fs_ema_coeff) + cur_fs * fs_ema_coeff
+                else:
+                    fs_ema = cur_fs
+                fs_window_start = cur_t
+                fs_window_samples = 0
 
             if recording_writer is not None:
                 recording_writer.writerow(samples)
@@ -203,6 +250,7 @@ def update_plot(_frame, line, axis, status_text):
         pending_packets = pending_sequence_gap_count()
         sender = last_sender
         is_recording = recording_file is not None
+        measured_fs = fs_ema
 
     if samples:
         first_x = total_samples - len(samples)
@@ -218,6 +266,7 @@ def update_plot(_frame, line, axis, status_text):
         f"({drop_rate:.2f}%) | pending: {pending_packets} "
         f"| reordered: {reordered_packets} | duplicate/late: {ignored_packets} "
         f"| samples: {total_samples}{source}"
+        f" | fs (measured): {(measured_fs/1000):.2f} kHz"
     )
     return line, status_text
 

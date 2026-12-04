@@ -1,8 +1,8 @@
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 set(ADC_SAMPLE_RATE_HZ 20000 CACHE STRING "ADC input sample rate")
-set(ADC_DECIMATION 10 CACHE STRING "ADC downsampling factor")
-set(ADC_FIR_CUTOFF_HZ 1000 CACHE STRING "FIR cutoff frequency")
+set(ADC_DECIMATION 2 CACHE STRING "ADC downsampling factor")
+set(ADC_FIR_CUTOFF_HZ 4400 CACHE STRING "FIR cutoff frequency")
 set(ADC_FIR_TAP_COUNT 127 CACHE STRING "FIR tap count; must be odd")
 
 idf_component_register(SRCS "env_det_demo.c"

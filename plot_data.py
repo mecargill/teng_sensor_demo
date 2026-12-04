@@ -4,8 +4,8 @@ import os
 
 csv_paths = {
    
-    "adc_data/chirp.csv":"baseline noise before env det",
-    "adc_data/chirp2.csv":"baseline noise before env det"
+    "adc_data/sawtooth_no_soil_60hz.csv":"baseline noise before env det",
+    "adc_data/sin_no_soil_60hz.csv":"baseline noise before env det"
 }
 
 """{
@@ -54,7 +54,7 @@ for csv_path in csv_paths.keys():
     plt.figure()
     plt.plot(x, arr)
     plt.ylabel("ADC Output (~0-3V, 0-4096)")
-    plt.ylim((1700, 2000))
+    plt.ylim((0, 4096))
     plt.title(f"{csv_paths[csv_path]}")
     if specgram:
         plt.figure()

@@ -2,5 +2,4 @@ __pycache__
 .venv
 */build/
 */.vscode/
-*.csv
 *.pptx
