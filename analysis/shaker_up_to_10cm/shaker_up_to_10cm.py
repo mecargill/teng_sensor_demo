@@ -31,7 +31,7 @@ EDGE_TRIM_SECONDS = 0.15
 FILENAME_PATTERN = re.compile(
     r"soil_(\d+)cm_(?:day(\d+)_)?(\d+)\.csv$"
 )
-EXCLUDED_SOIL_HEIGHTS_CM = {10}
+EXCLUDED_SOIL_HEIGHTS_CM = {}
 
 
 def load_adc_samples(file_path):
