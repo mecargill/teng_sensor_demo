@@ -33,3 +33,8 @@ connect to access point ESP32_ADC.
 run ".venv/scripts/activate"
 run "python udp_reader.py"
 press r to record, e to end recording.
+
+DATA INTERPRETATION
+--------------------------------------------------------
+for an estimate of charge: (num/4095) * 3.3 * capacitance.
+a sample happens every 1/sample rate seconds.
