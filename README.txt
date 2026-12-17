@@ -6,7 +6,7 @@ env_det_demo (envelope detector demo) contains the ESP32 project, made using ESP
 
 HOW TO USE
 ---------------------------------
-*Note: this is how to build and use with esp-idf, using Arduino ide may be different.
+*Note: this is how to build and use with esp-idf.
 You will need to download esp idf in order to build
 
 To Flash (do once) from env_det_demo Run:
