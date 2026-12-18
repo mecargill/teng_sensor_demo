@@ -27,9 +27,9 @@ idf.py flash
 HOW TO USE THE PYTHON PROGRAM
 ---------------------------------
 To Use (do every time) (from top level folder):
-Connect 3.3V (3V3 on the ESP32) to positive rail, GND to other positive rail (MAKE SURE THESE ARE CORRECT), VN is the pin used for ADC.
-
-connect to access point ESP32_ADC.
-run ".venv/scripts/activate"
-run "python udp_reader.py"
+1. double check 3.3V (3V3 on the ESP32) is connected to positive rail, GND to other positive rail (MAKE SURE THESE ARE CORRECT), VN is the pin used for ADC.
+2. power esp32
+3. connect to access point ESP32_ADC.
+4. run ".venv/scripts/activate"
+5. run "python udp_reader.py"
 press r to record, e to end recording.
