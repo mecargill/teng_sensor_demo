@@ -33,3 +33,8 @@ To Use (do every time) (from top level folder):
 4. run ".venv/scripts/activate"
 5. run "python udp_reader.py"
 press r to record, e to end recording.
+
+DATA INTERPRETATION
+--------------------------------------------------------
+for an estimate of charge: (num/4095) * 3.3 * capacitance.
+a sample happens every 1/sample rate seconds.
